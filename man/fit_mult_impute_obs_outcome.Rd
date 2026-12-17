@@ -5,18 +5,32 @@
 \title{Fit a model on multiply imputed data using only observations with non-missing
 outcome(s)}
 \usage{
-fit_mult_impute_obs_outcome(mids, formula, fitter, ...)
+fit_mult_impute_obs_outcome(
+  mids,
+  formula,
+  fitter,
+  ...,
+  fitargs = list(),
+  verbose = TRUE
+)
 }
 \arguments{
 \item{mids}{a mids object, i.e. the imputed dataset.}
 
-\item{formula}{a formula that describes the model to be fit. The outcome (y
-variable) in the formula will be used to remove missing cases.}
+\item{formula}{a formula that describes the model to be fit. The variables on
+its left-hand side are used to remove cases with missing outcome.}
 
 \item{fitter}{a modeling function (not in quotes) that is compatible with
 \code{Hmisc::fit.mult.impute()}.}
 
-\item{...}{additional arguments to \code{Hmisc::fit.mult.impute()}.}
+\item{...}{additional arguments to \code{Hmisc::fit.mult.impute()} or to the
+fitter (see Details).}
+
+\item{fitargs}{a list of additional arguments to the fitter. \code{x = TRUE} and
+\code{y = TRUE} are always set.}
+
+\item{verbose}{a logical. If TRUE, a message reports how many cases were
+excluded because of a missing outcome.}
 }
 \value{
 mod a fit.mult.impute object.
@@ -27,13 +41,30 @@ multiply imputed dataset generated with \code{mice::mice()}. Cases with a
 missing outcome in the original dataset are removed from the mids object
 by using the "subset" argument in \code{Hmisc::fit.mult.impute()}.
 }
+\details{
+All variables on the left-hand side of \code{formula} count as outcome: for
+\code{Surv(time, event) ~ ...} a case is used only if both \code{time} and \code{event}
+were observed.
+}
 \examples{
 # create an imputed dataset
-imputed_data <- mice::mice(airquality)
+imputed_data <- mice::mice(airquality, printFlag = FALSE)
 
 fit_mult_impute_obs_outcome(mids = imputed_data, formula = Ozone ~ Solar.R + Wind, fitter = glm)
 
+# arguments for the fitter can be given directly ...
+fit_mult_impute_obs_outcome(mids = imputed_data,
+                            formula = I(Ozone > 60) ~ Solar.R + Wind,
+                            fitter = glm,
+                            family = binomial)
+
+# ... or as a list
+fit_mult_impute_obs_outcome(mids = imputed_data,
+                            formula = I(Ozone > 60) ~ Solar.R + Wind,
+                            fitter = glm,
+                            fitargs = list(family = binomial))
+
 }
 \author{
-Till D. Best
+Till D. Best, J. Peter Marquardt
 }

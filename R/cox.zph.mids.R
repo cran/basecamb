@@ -1,13 +1,18 @@
-# Function to test for violation of proportional odds for a cox-ph model on multiple imputations using cox.zph
+# Function to test for violation of proportional hazards for a cox-ph model on multiple imputations using cox.zph
 
 
-#' Test cox proportional odds assumption on models using multiple imputation.
+#' Test the proportional hazards assumption of a Cox model on multiply imputed data.
 #'
-#' Constructs a model and conducts a cox.zph test for each imputation of the data set.
+#' Refits the model on each imputation of the data set and conducts a cox.zph
+#'   test on each fit.
 #'
-#' @param model cox proportional model to be evaluated
+#' Only cases whose outcome (time and event) was observed in the original data
+#'   (`imputations$data`) are used, as in
+#'   \code{\link{fit_mult_impute_obs_outcome}}: imputed outcomes are not.
+#'
+#' @param model cox proportional hazards model to be evaluated
 #' @param imputations mids object containing imputations
-#' @param p_level value below which violation of proportional odds assumption is assumed. Defaults to .05
+#' @param p_level value below which violation of proportional hazards assumption is assumed. Defaults to .05
 #' @param global_only return global p-value only. Implies p_only to be TRUE
 #' @param return_raw return cox.zph objects in a list. If TRUE, function will not return anything else
 #' @param p_only returns p-values of test only. If FALSE returns Chi² and degrees of freedom as well
@@ -27,7 +32,7 @@
 #'
 #' @importFrom dplyr setdiff
 #' @importFrom survival cox.zph coxph
-#' @importFrom stats formula
+#' @importFrom stats formula complete.cases
 #' @importFrom mice complete
 #'
 #' @export
@@ -40,14 +45,27 @@ cox.zph.mids <- function(model, imputations, p_level = 0.05, global_only = TRUE,
   stopifnot('mids' %in% class(imputations))
   stopifnot(0 < p_level && p_level < 1)
 
+  # cases with observed outcome (time and event) in the original data
+  y_vars <- all.vars(stats::formula(model)[[2]])
+  unknown_vars <- setdiff(y_vars, names(imputations$data))
+  if (length(unknown_vars) > 0) {
+    stop(sprintf("Outcome variable(s) not found in the imputed data: %s",
+                 paste(unknown_vars, collapse = ", ")), call. = FALSE)
+  }
+  obs_outcome <- stats::complete.cases(imputations$data[y_vars])
+  if (verbose && any(!obs_outcome)) {
+    message(sprintf("%s case(s) with missing outcome [%s] excluded from the tests.",
+                    sum(!obs_outcome), paste(y_vars, collapse = ", ")))
+  }
+
   # initialise list of cox.zph evaluations
   cox.zph_list <- list()
 
   # loop over imputations
   for (i in 1:imputations[['m']]) {
 
-    # build new model
-    data <- mice::complete(imputations, action = i)
+    # build new model on the cases with observed outcome
+    data <- mice::complete(imputations, action = i)[obs_outcome, , drop = FALSE]
     formula_parts <- deconstruct_formula(stats::formula(model))
     frml <- build_model_formula(formula_parts$outcome, formula_parts$predictors, formula_parts$censor_event, env = environment())
     cox_mod <- survival::coxph(formula = frml, data = data)

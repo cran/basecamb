@@ -2,7 +2,7 @@
 % Please edit documentation in R/cox.zph.mids.R
 \name{cox.zph.mids}
 \alias{cox.zph.mids}
-\title{Test cox proportional odds assumption on models using multiple imputation.}
+\title{Test the proportional hazards assumption of a Cox model on multiply imputed data.}
 \usage{
 cox.zph.mids(
   model,
@@ -15,11 +15,11 @@ cox.zph.mids(
 )
 }
 \arguments{
-\item{model}{cox proportional model to be evaluated}
+\item{model}{cox proportional hazards model to be evaluated}
 
 \item{imputations}{mids object containing imputations}
 
-\item{p_level}{value below which violation of proportional odds assumption is assumed. Defaults to .05}
+\item{p_level}{value below which violation of proportional hazards assumption is assumed. Defaults to .05}
 
 \item{global_only}{return global p-value only. Implies p_only to be TRUE}
 
@@ -38,7 +38,13 @@ depending on specified options, this function can return
 }
 }
 \description{
-Constructs a model and conducts a cox.zph test for each imputation of the data set.
+Refits the model on each imputation of the data set and conducts a cox.zph
+test on each fit.
+}
+\details{
+Only cases whose outcome (time and event) was observed in the original data
+(\code{imputations$data}) are used, as in
+\code{\link{fit_mult_impute_obs_outcome}}: imputed outcomes are not.
 }
 \examples{
 data <- data.frame(time = 101:200, status = rep(c(0,1), 50), pred = rep(c(1:9, NA), 10))

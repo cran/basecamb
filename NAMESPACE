@@ -22,21 +22,35 @@ export(setduplicates)
 export(stratified_boxcox)
 importFrom(Hmisc,fit.mult.impute)
 importFrom(MASS,boxcox)
-importFrom(assertthat,assert_that)
-importFrom(assertthat,is.number)
-importFrom(assertthat,is.string)
-importFrom(dplyr,pull)
-importFrom(dplyr,setdiff)
-importFrom(mice,as.mids)
-importFrom(mice,complete)
-importFrom(mice,filter)
-importFrom(mice,is.mids)
+importFrom(assertthat,
+  assert_that,
+  is.number,
+  is.string
+)
+importFrom(dplyr,
+  pull,
+  setdiff
+)
+importFrom(mice,
+  as.mids,
+  complete,
+  filter,
+  is.mids
+)
 importFrom(purrr,is_empty)
 importFrom(sae,bxcx)
-importFrom(stats,as.formula)
-importFrom(stats,formula)
-importFrom(stats,pnorm)
-importFrom(stats,vcov)
-importFrom(survival,cox.zph)
-importFrom(survival,coxph)
-importFrom(utils,capture.output)
+importFrom(stats,
+  as.formula,
+  complete.cases,
+  formula,
+  pnorm,
+  vcov
+)
+importFrom(survival,
+  cox.zph,
+  coxph
+)
+importFrom(utils,
+  capture.output,
+  packageVersion
+)
